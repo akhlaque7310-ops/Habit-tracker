@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NEET Daily Tracker · Chapter Practice</title>
+<meta name="claude:search" content="A daily habit tracker for exam preparation with a Today checklist and a Month grid. Habits are grouped and colour-coded by subject (Physics, Chemistry, Biology, daily routine) with animated ticks. A day counts as perfect when 75 percent of habits are ticked, shown as a gold star. Shows progress ring, streak, perfect days and subject scores. Saved in the browser. Similar to a habit tracker or 30-day to-do chart.">
+<style>
+:root{--bg:#f3f4fa;--card:#fff;--ink:#161a2b;--mute:#6b7189;--line:#e5e7f1;--gold:#f5a300;--phy:#3b82f6;--chem:#f97316;--bio:#10b981;--rou:#a855f7;--rev:#ec4899;--h1:#27226b;--h2:#4b3fb5;--hd:#232846;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1020;--card:#171b2e;--ink:#eceefa;--mute:#9aa0bd;--line:#272c45;--gold:#ffc83d;--phy:#60a5fa;--chem:#fb923c;--bio:#34d399;--rou:#c084fc;--rev:#f472b6;--h1:#1b1850;--h2:#3a2f8f;--hd:#20253f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1020;--card:#171b2e;--ink:#eceefa;--mute:#9aa0bd;--line:#272c45;--gold:#ffc83d;--phy:#60a5fa;--chem:#fb923c;--bio:#34d399;--rou:#c084fc;--rev:#f472b6;--h1:#1b1850;--h2:#3a2f8f;--hd:#20253f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Avenir Next","Segoe UI","Trebuchet MS",system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 14px 56px}
+h1{font-size:1.25rem;margin:0 0 12px;letter-spacing:.2px}
+button{font:inherit;color:inherit}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.sum div,.sum button{background:var(--card);border:0;text-align:left;border-radius:14px;padding:10px 12px;box-shadow:0 1px 0 var(--line)}
+.sum button{cursor:pointer;color:var(--ink);font:inherit}.sum button:active{transform:scale(.97)}
+.sum b{display:block;font-size:1.3rem;line-height:1.2}
+.sum small{color:var(--mute);font-size:.72rem}
+.tabs{display:flex;background:var(--card);border-radius:14px;padding:4px;margin-bottom:14px;box-shadow:0 1px 0 var(--line)}
+.tabs button{flex:1;border:0;background:none;color:var(--mute);font-weight:700;padding:10px;border-radius:10px;cursor:pointer;transition:background .25s,color .25s}
+.tabs button[aria-selected="true"]{background:linear-gradient(135deg,var(--h1),var(--h2));color:#fff}
+.dn{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.dn span{font-weight:700}
+.nb{border:0;background:var(--card);border-radius:12px;width:44px;height:40px;font-size:1.25rem;cursor:pointer;box-shadow:0 1px 0 var(--line)}
+.nb:active{transform:scale(.94)}
+.hero{display:flex;align-items:center;gap:18px;background:linear-gradient(135deg,var(--h1),var(--h2));color:#fff;border-radius:20px;padding:16px;margin-bottom:16px}
+.rw{position:relative;width:98px;height:98px;flex:none}
+.rw svg{display:block;transform:rotate(-90deg)}
+.rw circle{fill:none;stroke-width:9}
+#ring{stroke:#c7d2fe;stroke-linecap:round;stroke-dasharray:276.5;stroke-dashoffset:276.5;transition:stroke-dashoffset .5s cubic-bezier(.3,.7,.2,1),stroke .3s}
+.rw.pf #ring{stroke:var(--gold)}
+.rc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.35rem}
+.msg{font-weight:800;font-size:1.05rem;transition:color .3s}
+.msg.pf{color:var(--gold)}
+.hsub{opacity:.75;font-size:.84rem;margin-top:2px}
+.grp{background:var(--card);border-radius:18px;margin-bottom:14px;overflow:hidden;box-shadow:0 1px 0 var(--line)}
+.gt{display:flex;align-items:center;gap:8px;padding:12px 14px 10px;font-weight:800;color:var(--c);background:color-mix(in srgb,var(--c) 11%,var(--card));position:relative}
+.gt .gc{margin-left:auto;font-size:.8rem;font-weight:700;opacity:.85}
+.gt::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.gbar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:color-mix(in srgb,var(--c) 18%,transparent)}
+.gbar b{display:block;height:100%;width:0;background:var(--c);transition:width .4s ease}
+.row{display:flex;align-items:center;border-top:1px solid var(--line)}
+.gt+.row{border-top:0}
+.row .main{flex:1;display:flex;align-items:center;gap:14px;border:0;background:none;text-align:left;padding:13px 6px 13px 14px;min-height:56px;cursor:pointer}
+.row .main:active{background:color-mix(in srgb,var(--c) 8%,transparent)}
+.ck{position:relative;flex:none;width:30px;height:30px;border-radius:50%;border:2px solid color-mix(in srgb,var(--c) 55%,var(--line));display:flex;align-items:center;justify-content:center;transition:background .25s,border-color .25s,transform .25s}
+.ck svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.ck path{stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .3s ease .05s}
+.ck em{display:none;font-style:normal;font-weight:800;color:#fff;font-size:.95rem}
+.nm{flex:1;transition:opacity .25s,color .25s}
+.row.v1 .ck{background:var(--c);border-color:var(--c)}
+.row.v1 .ck path{stroke-dashoffset:0}
+.row.v1 .nm{opacity:.5;text-decoration:line-through;text-decoration-thickness:1.5px}
+.row.v2 .ck{background:var(--mute);border-color:var(--mute)}
+.row.v2 .ck svg{display:none}
+.row.v2 .ck em{display:block}
+.row.v2 .nm{opacity:.45}
+.ck.pop{animation:pop .35s ease}
+@keyframes pop{40%{transform:scale(1.25)}}
+.row .x{flex:none;width:52px;align-self:stretch;border:0;background:none;color:var(--mute);opacity:.55;font-size:1rem;cursor:pointer;transition:opacity .2s,color .2s}
+.row.v2 .x{opacity:1;color:var(--ink)}
+.wrap{overflow-x:auto;border-radius:16px;background:var(--card);box-shadow:0 1px 0 var(--line);-webkit-overflow-scrolling:touch}
+table{border-collapse:separate;border-spacing:0;min-width:100%}
+th,td{padding:0;text-align:center}
+thead th{background:var(--hd);color:#fff;min-width:36px;height:46px;font-size:.68rem;font-weight:600}
+thead th span{display:block;opacity:.65;font-size:.62rem;margin-top:3px}
+thead th b{display:inline-flex;width:24px;height:24px;border-radius:50%;align-items:center;justify-content:center;font-size:.78rem}
+thead th.sun span{color:#ff9b8f;opacity:1}
+thead th.today b{background:#fff;color:var(--hd)}
+thead th.pf{background:var(--gold);color:#201800}
+thead th.pf span{opacity:.7;color:#201800}
+th.name,td.name{position:sticky;left:0;z-index:2;text-align:left;min-width:132px;max-width:132px;padding:4px 8px;font-size:.8rem;line-height:1.25;background:var(--card);box-shadow:1px 0 0 var(--line)}
+thead th.name{background:var(--hd);color:#fff;font-size:.8rem;font-weight:700;text-align:left;padding-left:12px}
+td.name small{display:block;color:var(--mute);font-size:.66rem}
+tr.sep td{height:22px;font-size:.68rem;font-weight:800;color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--card))}
+tr.sep td.name{background:color-mix(in srgb,var(--c) 12%,var(--card))}
+tr.sep td.name::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px}
+td.tc{background:color-mix(in srgb,var(--gold) 13%,transparent)}
+button.c{display:block;width:30px;height:30px;margin:3px auto;border:0;border-radius:9px;background:color-mix(in srgb,var(--c) 9%,var(--card));cursor:pointer;font-weight:800;font-size:.95rem;line-height:30px;padding:0;transition:background .2s,transform .15s}
+button.c:active{transform:scale(.88)}
+button.c.v1{background:var(--c);color:#fff}
+button.c.v1::after{content:"✓"}
+button.c.v2{background:color-mix(in srgb,var(--mute) 18%,var(--card));color:var(--mute)}
+button.c.v2::after{content:"✗"}
+tfoot td{height:34px;font-size:.68rem;color:var(--mute);border-top:1px solid var(--line)}
+tfoot td.name{font-weight:700}
+tfoot td.pf{color:var(--gold);font-size:1.05rem}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--mute);font-size:.8rem;margin:10px 2px 0}
+.subj{margin-top:14px;display:grid;gap:8px}
+.sb{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:10px 12px;font-size:.86rem;box-shadow:0 1px 0 var(--line)}
+.sb span{width:92px;font-weight:700;color:var(--c)}
+.sb i{flex:1;height:8px;border-radius:4px;background:color-mix(in srgb,var(--c) 16%,transparent);overflow:hidden}
+.sb i b{display:block;height:100%;background:var(--c);border-radius:4px;transition:width .4s}
+.sb u{text-decoration:none;width:38px;text-align:right;font-weight:700}
+.tools{margin-top:16px}
+.tools button,.edit button{border:0;background:var(--card);border-radius:12px;padding:10px 16px;cursor:pointer;box-shadow:0 1px 0 var(--line)}
+.edit{margin-top:10px;background:var(--card);border-radius:16px;padding:12px}
+.edit .r{display:flex;gap:6px;margin-bottom:6px}
+.edit input{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.edit button{background:var(--bg)}
+.edit button.arm{background:#c0392b;color:#fff}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(8,10,25,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:88%;border-radius:22px 22px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px)}
+.sh{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 10px;font-weight:800}
+.sh button{border:0;background:var(--card);color:var(--ink);width:36px;height:36px;border-radius:50%;cursor:pointer}
+#asBody{overflow-y:auto;padding:0 16px 24px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.tiles div{background:var(--card);border-radius:14px;padding:10px 12px}
+.tiles b{display:block;font-size:1.15rem}
+.tiles small{color:var(--mute);font-size:.74rem}
+.ah{font-weight:800;margin:16px 2px 6px}
+.ar{display:flex;align-items:center;gap:10px;padding:6px 2px;font-size:.84rem}
+.ar .ad{width:58px;flex:none;color:var(--mute)}
+.ar i{flex:1;height:10px;border-radius:5px;background:color-mix(in srgb,var(--rou) 14%,transparent);overflow:hidden}
+.ar i b{display:block;height:100%;background:var(--rou);border-radius:5px}
+.ar.pf i b{background:var(--gold)}
+.ar .av{width:92px;flex:none;text-align:right;font-weight:700}
+.ar.hb .ad{width:128px;color:var(--ink);font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ar.hb i{background:color-mix(in srgb,var(--c) 16%,transparent)}
+.ar.hb i b{background:var(--c)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- SALAH TRACKER ---------- */
+.salah-hero{background:linear-gradient(135deg,#102d38,#17645e 58%,#258b78);color:#fff;border-radius:20px;padding:18px;margin:4px 0 14px;position:relative;overflow:hidden;box-shadow:0 12px 28px rgba(14,92,79,.18)}
+.salah-hero:after{content:"☾";position:absolute;right:18px;top:-22px;font-size:110px;line-height:1;color:rgba(255,255,255,.09);pointer-events:none}
+.salah-kicker{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;opacity:.72;font-weight:800}.salah-big{font-size:1.5rem;font-weight:850;margin:5px 0 2px}.salah-sub{font-size:.82rem;opacity:.78}
+.salah-progress{height:7px;border-radius:8px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:14px}.salah-progress b{display:block;height:100%;border-radius:8px;background:#b7f4d8;transition:width .45s ease}
+.salah-date{display:flex;align-items:center;justify-content:space-between;margin:16px 0 10px}.salah-date strong{font-size:1rem}
+.salah-list{display:grid;gap:9px}.prayer-card{display:flex;align-items:center;gap:12px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 8px rgba(20,25,50,.035);transition:transform .18s,border-color .2s,background .2s}.prayer-card:active{transform:scale(.985)}
+.prayer-symbol{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:color-mix(in srgb,#2d9b7c 13%,var(--card));font-size:1.2rem;flex:none}.prayer-info{flex:1;min-width:0}.prayer-info b{display:block;font-size:.95rem}.prayer-info small{color:var(--mute);font-size:.72rem}.prayer-toggle{border:0;border-radius:11px;padding:9px 13px;min-width:84px;font-weight:800;font-size:.78rem;background:var(--bg);color:var(--mute);cursor:pointer;transition:all .2s}.prayer-toggle.done{background:#17866b;color:white;box-shadow:0 4px 12px rgba(23,134,107,.2)}.prayer-toggle:active{transform:scale(.94)}
+.salah-note{color:var(--mute);font-size:.75rem;margin:12px 3px 0}.salah-section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:14px}.salah-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.salah-section-head b{font-size:.95rem}.salah-section-head small{font-size:.72rem;color:var(--mute)}
+.salah-month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.salah-week{font-size:.65rem;color:var(--mute);text-align:center;padding:3px 0}.salah-day{border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:44px;padding:5px 1px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;transition:transform .15s,border-color .2s,background .2s}.salah-day:active{transform:scale(.92)}.salah-day b{font-size:.76rem}.salah-day small{font-size:.57rem;color:var(--mute);line-height:1}.salah-day.full{background:color-mix(in srgb,#20a37a 16%,var(--card));border-color:#269b78}.salah-day.partial{background:color-mix(in srgb,#e5a52c 13%,var(--card));border-color:color-mix(in srgb,#e5a52c 55%,var(--line))}.salah-day.selected{outline:2px solid var(--h2);outline-offset:1px}.salah-day.today b{text-decoration:underline;text-decoration-color:var(--h2);text-underline-offset:3px}.salah-legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--mute);font-size:.7rem;margin-top:11px}.salah-legend span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:3px;background:#269b78;margin-right:5px}.salah-legend span:last-child:before{background:#e5a52c}
+.salah-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.salah-stat{background:var(--bg);border-radius:13px;padding:10px 8px;text-align:center}.salah-stat b{display:block;font-size:1.15rem}.salah-stat small{font-size:.65rem;color:var(--mute)}
+@media(max-width:370px){.salah-month-grid{gap:4px}.salah-day{min-height:40px}.prayer-card{padding:10px}.prayer-toggle{min-width:76px;padding:8px}}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.topline h1{margin:0}.backup-btn{border:0;border-radius:12px;padding:10px 13px;background:linear-gradient(135deg,var(--h1),var(--h2));color:#fff;font-weight:800;font-size:.78rem;white-space:nowrap;cursor:pointer;box-shadow:0 5px 14px rgba(35,100,150,.18);transition:transform .18s,filter .2s}.backup-btn:active{transform:scale(.96)}.backup-hint{font-size:.7rem;color:var(--mute);margin:6px 2px 12px}
+
+
+/* ---------- CHAPTER-WISE PRACTICE COUNTER ---------- */
+.practice-head{background:linear-gradient(125deg,#111a3b,#293b78 58%,#176b70);color:#fff;border-radius:21px;padding:18px 17px;margin:3px 0 14px;position:relative;overflow:hidden;box-shadow:0 12px 30px rgba(22,42,94,.18)}
+.practice-head:after{content:"Q";position:absolute;right:15px;top:-24px;font-size:128px;line-height:1;font-weight:950;color:rgba(255,255,255,.07);pointer-events:none}
+.practice-kicker{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;font-weight:850;opacity:.7}.practice-title{font-size:1.28rem;font-weight:900;margin:5px 0 3px}.practice-sub{font-size:.76rem;opacity:.76;max-width:85%}
+.practice-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.practice-total{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:10px 11px;min-width:0;box-shadow:0 3px 12px rgba(20,25,50,.035)}
+.practice-total span{display:block;font-size:.68rem;color:var(--mute);font-weight:750}.practice-total b{display:block;font-size:1.2rem;line-height:1.35;font-weight:900;font-variant-numeric:tabular-nums}.practice-total.phy b{color:var(--phy)}.practice-total.chem b{color:var(--chem)}.practice-total.bio b{color:var(--bio)}
+.practice-grand{display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(110deg,color-mix(in srgb,var(--h2) 13%,var(--card)),var(--card));border:1px solid color-mix(in srgb,var(--h2) 24%,var(--line));border-radius:15px;padding:11px 13px;margin-bottom:13px}.practice-grand span{font-size:.76rem;color:var(--mute);font-weight:750}.practice-grand b{font-size:1.3rem;font-weight:950;font-variant-numeric:tabular-nums}
+.practice-axis{display:flex;gap:7px;overflow-x:auto;padding:3px 1px 9px;margin:0 -1px 9px;scrollbar-width:none}.practice-axis::-webkit-scrollbar{display:none}.practice-axis button{flex:1;min-width:100px;border:1px solid var(--line);background:var(--card);border-radius:13px;padding:10px 9px;text-align:left;cursor:pointer;transition:transform .18s,border-color .2s,background .2s;box-shadow:0 2px 8px rgba(20,25,50,.025)}.practice-axis button:active{transform:scale(.97)}.practice-axis button[aria-pressed="true"]{background:var(--axisbg);border-color:var(--axis);box-shadow:0 5px 16px color-mix(in srgb,var(--axis) 15%,transparent)}.practice-axis b{display:block;font-size:.82rem;color:var(--axis)}.practice-axis small{display:block;font-size:.65rem;color:var(--mute);margin-top:2px;font-weight:700}
+.practice-panel{background:var(--card);border:1px solid var(--line);border-radius:19px;overflow:hidden;box-shadow:0 4px 18px rgba(20,25,50,.04);animation:practiceIn .28s ease both;margin-bottom:14px;scroll-margin-top:14px}@keyframes practiceIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.practice-panel-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 14px;background:color-mix(in srgb,var(--axis) 9%,var(--card));border-bottom:1px solid var(--line)}.practice-panel-top b{font-size:.95rem;color:var(--axis)}.practice-panel-top span{font-size:.68rem;color:var(--mute);font-weight:750}
+.practice-list{padding:4px 12px 10px}.practice-row{padding:12px 1px;border-bottom:1px solid var(--line)}.practice-row:last-child{border-bottom:0}.practice-row-top{display:flex;align-items:center;gap:10px;margin-bottom:9px}.practice-index{width:27px;height:27px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--axis) 12%,var(--card));color:var(--axis);font-size:.68rem;font-weight:900;flex:none}.practice-chapter{font-size:.82rem;font-weight:780;line-height:1.3;flex:1;min-width:0}.practice-count{font-size:.92rem;font-weight:950;color:var(--axis);font-variant-numeric:tabular-nums;white-space:nowrap}.practice-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.practice-actions button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;min-width:40px;padding:7px 8px;font-size:.69rem;font-weight:850;cursor:pointer;transition:transform .14s,background .18s,border-color .18s}.practice-actions button:active{transform:scale(.92)}.practice-actions button:disabled{opacity:.32;cursor:not-allowed;transform:none}.practice-actions .plus{background:color-mix(in srgb,var(--axis) 11%,var(--card));border-color:color-mix(in srgb,var(--axis) 25%,var(--line));color:var(--axis)}.practice-actions .minus{color:var(--mute)}.practice-actions .zero{margin-left:auto;color:#d45a5a;min-width:38px}.practice-custom{display:flex;gap:5px;margin-top:7px}.practice-custom input{width:82px;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:7px 8px;font:inherit;font-size:.75rem;font-weight:700;outline:none}.practice-custom input:focus{border-color:var(--axis)}.practice-custom button{border:0;background:var(--axis);color:#fff;border-radius:9px;padding:7px 12px;font-size:.7rem;font-weight:850;cursor:pointer}.practice-footnote{font-size:.68rem;color:var(--mute);line-height:1.5;margin:10px 3px 0}.practice-empty{padding:20px;text-align:center;color:var(--mute);font-size:.8rem}
+@media(min-width:560px){.practice-list{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}.practice-row{min-width:0}.practice-custom input{width:74px}}
+@media(max-width:370px){.practice-actions{gap:4px}.practice-actions button{min-width:36px;padding:7px 6px;font-size:.65rem}.practice-row-top{gap:7px}.practice-chapter{font-size:.77rem}}
+
+
+/* Practice Qs visual polish: all subjects remain in one continuous slide */
+#vP{padding-bottom:20px}
+.practice-head{padding:21px 19px;border:1px solid rgba(255,255,255,.12);box-shadow:0 16px 34px rgba(22,42,94,.22)}
+.practice-title{font-size:1.42rem;letter-spacing:-.035em}
+.practice-totals{gap:9px;margin:14px 0 10px}
+.practice-total{border-radius:17px;padding:12px 12px;box-shadow:0 5px 16px rgba(20,25,50,.045);transition:transform .2s,border-color .2s}
+.practice-total:active{transform:translateY(-2px)}
+.practice-total b{font-size:1.35rem;margin-top:2px}
+.practice-grand{border-radius:17px;padding:13px 15px;box-shadow:0 5px 18px rgba(40,40,100,.06)}
+.practice-axis{position:sticky;top:5px;z-index:8;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 -2px 14px;padding:8px 2px 10px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:16px}
+.practice-axis button{min-width:0;text-align:center;padding:11px 5px;border-radius:15px;box-shadow:0 4px 14px rgba(20,25,50,.055)}
+.practice-axis b{font-size:.79rem;white-space:nowrap}.practice-axis small{font-size:.61rem;line-height:1.35}
+.practice-panel{margin-bottom:16px;border-radius:21px;box-shadow:0 8px 24px rgba(20,25,50,.055);scroll-margin-top:76px;animation:none;contain:layout style}
+.practice-panel-top{padding:15px 16px;min-height:65px}
+.practice-panel-top>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.practice-panel-top b{font-size:1rem;letter-spacing:-.015em}
+.practice-panel-top small{font-size:.67rem;color:var(--mute);font-weight:700}
+.practice-panel-top>span{flex:none;border:1px solid color-mix(in srgb,var(--axis) 22%,var(--line));background:color-mix(in srgb,var(--axis) 9%,var(--card));color:var(--axis);padding:6px 8px;border-radius:9px;font-size:.59rem;letter-spacing:.04em;font-weight:900}
+.practice-list{padding:4px 14px 9px}
+.practice-row{padding:14px 1px;border-bottom:1px solid color-mix(in srgb,var(--line) 82%,transparent);transition:background .18s}
+.practice-row:last-child{border-bottom:0}
+.practice-row-top{gap:10px;margin-bottom:10px}
+.practice-index{width:30px;height:30px;border-radius:10px;font-size:.7rem;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--axis) 9%,transparent)}
+.practice-chapter{font-size:.84rem;font-weight:790;letter-spacing:-.012em}
+.practice-count{font-size:.96rem;min-width:54px;text-align:right}
+.practice-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:6px}
+.practice-actions button{min-width:0;padding:9px 5px;border-radius:11px;font-size:.72rem;min-height:37px;box-shadow:0 2px 5px rgba(20,25,50,.025)}
+.practice-actions .plus{background:color-mix(in srgb,var(--axis) 12%,var(--card));border-color:color-mix(in srgb,var(--axis) 25%,var(--line));}
+.practice-actions .minus{background:var(--bg)}
+.practice-actions .zero{margin-left:0;min-width:58px;color:#d45a5a;background:color-mix(in srgb,#d45a5a 7%,var(--card));border-color:color-mix(in srgb,#d45a5a 18%,var(--line));font-size:.65rem}
+.practice-custom{display:flex;gap:7px;margin-top:8px}
+.practice-custom input{width:0;flex:1;padding:9px 10px;border-radius:11px;font-size:.76rem}
+.practice-custom button{padding:8px 12px;border-radius:11px;min-width:62px;box-shadow:0 3px 9px rgba(20,25,50,.07)}
+.practice-footnote{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px;margin-top:4px}
+.practice-actions button:focus-visible,.practice-custom button:focus-visible{outline:3px solid color-mix(in srgb,var(--axis) 55%,white);outline-offset:2px}
+@media(min-width:560px){.practice-list{display:block}.practice-row{display:block}.practice-row-top{max-width:100%}}
+@media(max-width:390px){.practice-axis{gap:5px}.practice-axis button{padding:10px 3px}.practice-axis b{font-size:.73rem}.practice-axis small{font-size:.57rem}.practice-actions{gap:4px}.practice-actions button{font-size:.67rem;padding:8px 3px}.practice-actions .zero{min-width:52px}.practice-custom button{min-width:56px;padding:8px 9px}}
+
+
+
+/* ===== PREMIUM UI PASS · preserved tracker logic and storage ===== */
+:root{
+ --bg:#eef1fb;--card:rgba(255,255,255,.88);--ink:#171b31;--mute:#737b99;--line:rgba(104,116,158,.16);
+ --h1:#171b48;--h2:#5546bd;--hd:#1c2244;
+}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1020;--card:rgba(22,30,52,.92);--ink:#f1f4ff;--mute:#a4aecb;--line:rgba(164,178,220,.15);--h1:#151b42;--h2:#40358f;--hd:#171f3b}}
+:root[data-theme="dark"]{--bg:#0a1020;--card:rgba(22,30,52,.92);--ink:#f1f4ff;--mute:#a4aecb;--line:rgba(164,178,220,.15);--h1:#151b42;--h2:#40358f;--hd:#171f3b}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+body{min-height:100vh;background:radial-gradient(ellipse at 12% 0%,rgba(111,126,230,.17),transparent 34%),radial-gradient(ellipse at 100% 18%,rgba(33,184,165,.11),transparent 30%),var(--bg);letter-spacing:-.012em}
+main{max-width:720px;padding:clamp(16px,3.8vw,27px) 15px 72px}
+.topline{margin:0 0 18px;align-items:center}
+.topline h1{font-size:1.22rem;font-weight:950;letter-spacing:-.045em;line-height:1.1}
+.topline h1:before{content:"YOUR STUDY COMMAND CENTRE";display:block;color:var(--mute);font-size:.58rem;letter-spacing:.19em;font-weight:900;margin-bottom:6px}
+.backup-btn{border-radius:14px;padding:11px 14px;background:linear-gradient(135deg,#29275f,#6355cf 65%,#287f89);box-shadow:0 8px 20px rgba(60,65,155,.22);font-size:.75rem;transition:transform .22s,box-shadow .22s,filter .22s}
+.backup-btn:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(60,65,155,.27);filter:saturate(1.12)}
+.sum{gap:10px;margin-bottom:14px}
+.sum div,.sum button{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:17px;padding:13px 12px;background:var(--card);box-shadow:0 7px 22px rgba(29,38,83,.055);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .22s,box-shadow .22s}
+.sum div:after,.sum button:after{content:"";position:absolute;width:54px;height:54px;border-radius:50%;right:-23px;top:-24px;background:linear-gradient(135deg,rgba(103,113,216,.12),rgba(42,181,166,.08))}
+.sum div:hover,.sum button:hover{transform:translateY(-2px);box-shadow:0 11px 26px rgba(29,38,83,.09)}
+.sum b{font-size:1.42rem;font-weight:950;letter-spacing:-.05em}
+.sum small{font-size:.65rem;font-weight:750;letter-spacing:.005em}
+.tabs{position:sticky;top:7px;z-index:30;gap:3px;padding:5px;border:1px solid var(--line);border-radius:17px;background:color-mix(in srgb,var(--card) 88%,transparent);box-shadow:0 9px 28px rgba(24,31,72,.09);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);margin-bottom:17px}
+.tabs button{padding:11px 5px;border-radius:12px;font-size:.76rem;font-weight:850;letter-spacing:-.02em;transition:background .28s,color .22s,transform .2s,box-shadow .2s}
+.tabs button[aria-selected="true"]{background:linear-gradient(135deg,#24245e,#6352c8 68%,#327e91);box-shadow:0 5px 13px rgba(62,67,164,.25);color:#fff}
+.tabs button:active{transform:scale(.96)}
+.dn{margin:4px 2px 12px}
+.dn span{font-size:.94rem;font-weight:900;letter-spacing:-.025em}
+.nb{border:1px solid var(--line);border-radius:13px;background:var(--card);box-shadow:0 4px 13px rgba(29,38,83,.05);transition:transform .2s,background .2s}
+.nb:hover{transform:translateY(-2px)}
+.hero{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:19px;background:linear-gradient(118deg,#151a45 0%,#34347d 54%,#236e7b 100%);box-shadow:0 16px 34px rgba(32,43,110,.2);margin-bottom:17px}
+.hero:after{content:"";position:absolute;width:210px;height:210px;border:1px solid rgba(255,255,255,.10);border-radius:50%;right:-88px;top:-112px;box-shadow:0 0 0 22px rgba(255,255,255,.025),0 0 0 48px rgba(255,255,255,.02);pointer-events:none}
+.rw{width:104px;height:104px}
+.rw svg{width:104px;height:104px}
+.rc{font-size:1.42rem;font-weight:950;letter-spacing:-.05em}
+.msg{font-size:1.08rem;font-weight:900;letter-spacing:-.025em}
+.hsub{font-size:.75rem;line-height:1.5;opacity:.78}
+.grp{border:1px solid var(--line);border-radius:20px;box-shadow:0 7px 22px rgba(28,37,81,.045);margin-bottom:13px;transition:transform .22s,box-shadow .22s}
+.grp:hover{box-shadow:0 11px 28px rgba(28,37,81,.075)}
+.gt{padding:14px 15px 12px;font-size:.84rem;letter-spacing:-.01em}
+.gt::before{width:9px;height:9px;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 13%,transparent)}
+.gt .gc{font-size:.72rem;border-radius:20px;padding:4px 8px;background:color-mix(in srgb,var(--c) 12%,var(--card))}
+.row{border-color:color-mix(in srgb,var(--line) 78%,transparent)}
+.row .main{gap:12px;padding:12px 7px 12px 14px;min-height:58px}
+.ck{width:29px;height:29px;border-width:1.8px;background:color-mix(in srgb,var(--c) 4%,var(--card))}
+.nm{font-size:.84rem;font-weight:680;letter-spacing:-.01em}
+.row .x{width:44px;font-size:.9rem}
+.wrap{border:1px solid var(--line);border-radius:19px;box-shadow:0 8px 25px rgba(28,37,81,.055)}
+thead th{height:49px}
+button.c{border-radius:10px;width:31px;height:31px;line-height:31px;transition:transform .18s,box-shadow .18s,background .2s}
+button.c.v1{box-shadow:0 3px 8px color-mix(in srgb,var(--c) 25%,transparent)}
+.subj{gap:9px}
+.sb{border:1px solid var(--line);border-radius:15px;padding:12px 13px;box-shadow:0 5px 16px rgba(28,37,81,.04)}
+.sb i{height:9px}
+.tools button,.edit button{border:1px solid var(--line);border-radius:12px;font-size:.78rem;font-weight:800;transition:transform .18s,box-shadow .18s}
+.tools button:active,.edit button:active{transform:scale(.97)}
+.edit{border:1px solid var(--line);box-shadow:0 7px 20px rgba(28,37,81,.04)}
+.edit input{border-radius:12px;font-size:.8rem}
+.ov{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.sheet{border:1px solid var(--line);box-shadow:0 -14px 40px rgba(0,0,0,.16)}
+.tiles div{border:1px solid var(--line);box-shadow:0 4px 12px rgba(28,37,81,.035)}
+/* Salah: elevated, calm and cohesive */
+.salah-hero{border:1px solid rgba(255,255,255,.13);border-radius:24px;padding:21px;box-shadow:0 16px 32px rgba(14,92,79,.2)}
+.salah-kicker{font-size:.64rem;letter-spacing:.2em}
+.salah-big{font-size:1.62rem;letter-spacing:-.04em}
+.salah-progress{height:8px}
+.salah-date{margin:18px 2px 11px}
+.salah-date strong{font-weight:900;letter-spacing:-.025em}
+.prayer-card{border:1px solid var(--line);border-radius:18px;padding:13px;box-shadow:0 5px 17px rgba(28,37,81,.045);transition:transform .22s,border-color .22s,box-shadow .22s}
+.prayer-card:hover{transform:translateY(-2px);box-shadow:0 9px 23px rgba(28,37,81,.08)}
+.prayer-symbol{width:45px;height:45px;border-radius:15px;box-shadow:inset 0 0 0 1px rgba(31,155,123,.08)}
+.prayer-info b{font-weight:850;letter-spacing:-.02em}
+.prayer-toggle{border:1px solid var(--line);border-radius:12px;min-width:90px;padding:10px 13px;font-weight:850}
+.prayer-toggle.done{border-color:#17866b;box-shadow:0 5px 13px rgba(23,134,107,.22)}
+.salah-section{border:1px solid var(--line);border-radius:20px;padding:15px;box-shadow:0 7px 22px rgba(28,37,81,.04)}
+.salah-day{border-radius:12px;min-height:47px;transition:transform .18s,border-color .2s,box-shadow .2s}
+.salah-day.full{box-shadow:inset 0 0 0 1px rgba(38,155,120,.08)}
+.salah-stat{border:1px solid var(--line);border-radius:15px;padding:12px 8px}
+.salah-stat b{font-size:1.25rem;font-weight:950}
+/* Practice: crisp chapter rows, no content replacement on counter clicks */
+.practice-head{border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:22px 19px;box-shadow:0 16px 34px rgba(22,42,94,.2)}
+.practice-kicker{font-size:.62rem;letter-spacing:.2em}
+.practice-title{font-size:1.42rem;letter-spacing:-.045em}
+.practice-sub{font-size:.77rem;line-height:1.5}
+.practice-total{border:1px solid var(--line);border-radius:17px;padding:13px 12px;box-shadow:0 6px 18px rgba(28,37,81,.045)}
+.practice-total span{font-size:.64rem;letter-spacing:.04em;text-transform:uppercase}
+.practice-total b{font-size:1.48rem;letter-spacing:-.04em}
+.practice-grand{border-radius:18px;padding:14px 15px;box-shadow:0 7px 18px rgba(54,58,142,.07)}
+.practice-grand span{font-size:.72rem;letter-spacing:.02em}
+.practice-grand b{font-size:1.45rem;letter-spacing:-.04em}
+.practice-axis{top:6px;border:1px solid var(--line);box-shadow:0 8px 24px rgba(28,37,81,.07)}
+.practice-axis button{border:1px solid var(--line);border-radius:14px;padding:12px 5px;box-shadow:0 3px 11px rgba(28,37,81,.045)}
+.practice-axis button[aria-pressed="true"]{box-shadow:0 6px 17px color-mix(in srgb,var(--axis) 18%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--axis) 16%,transparent)}
+.practice-panel{border:1px solid var(--line);border-radius:21px;box-shadow:0 9px 26px rgba(28,37,81,.055)}
+.practice-panel-top{padding:16px 16px;min-height:70px}
+.practice-panel-top b{font-size:1.02rem;font-weight:950;letter-spacing:-.03em}
+.practice-panel-top small{font-size:.68rem}
+.practice-panel-top>span{border-radius:20px;padding:7px 10px;letter-spacing:.07em}
+.practice-list{padding:5px 15px 10px}
+.practice-row{padding:15px 2px}
+.practice-index{width:31px;height:31px;border-radius:11px;font-size:.68rem}
+.practice-chapter{font-size:.85rem;font-weight:800;letter-spacing:-.02em}
+.practice-count{font-size:1rem;font-weight:950}
+.practice-actions{gap:7px}
+.practice-actions button{border-radius:12px;min-height:40px;font-size:.73rem;font-weight:900;transition:transform .17s,box-shadow .17s,filter .17s}
+.practice-actions button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 5px 12px rgba(26,35,77,.08);filter:saturate(1.12)}
+.practice-actions .plus{background:color-mix(in srgb,var(--axis) 13%,var(--card));border-color:color-mix(in srgb,var(--axis) 30%,var(--line))}
+.practice-custom input{border:1px solid var(--line);border-radius:12px;padding:10px 11px}
+.practice-custom button{border-radius:12px;font-weight:900}
+.practice-footnote{border:1px solid var(--line);border-radius:15px;line-height:1.6}
+/* Unified hover, press and focus language */
+button{touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var(--h2) 55%,white);outline-offset:3px}
+@keyframes softRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+#vT:not([hidden]),#vM:not([hidden]),#vS:not([hidden]),#vP:not([hidden]){animation:softRise .32s cubic-bezier(.2,.75,.25,1) both}
+@media(max-width:390px){
+ main{padding-left:11px;padding-right:11px}
+ .topline h1{font-size:1.08rem}.backup-btn{padding:10px 10px;font-size:.69rem}
+ .sum{gap:6px}.sum div,.sum button{padding:11px 9px;border-radius:14px}.sum b{font-size:1.25rem}.sum small{font-size:.59rem}
+ .tabs button{font-size:.69rem;padding:10px 2px}
+ .hero{gap:13px;padding:15px;border-radius:21px}.rw,.rw svg{width:92px;height:92px}.rw{width:92px;height:92px}
+ .practice-actions{gap:5px}.practice-actions button{min-height:38px;font-size:.68rem}.practice-actions .zero{min-width:50px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+</style>
+</head>
+<body>
+<main>
+<div class="topline"><h1>NEET daily tracker</h1><button id="backupBtn" class="backup-btn" type="button">⬇ Backup Now</button></div>
+<div class="sum">
+  <div><b id="sStreak">0</b><small>🔥 perfect-day streak</small></div>
+  <div><b id="sPerf">0</b><small>★ perfect days, month</small></div>
+  <button id="sPctB" aria-label="Open monthly analysis"><b id="sPct">0%</b><small>month score ›</small></button>
+</div>
+<div class="tabs" role="tablist"><button role="tab" id="tT" aria-selected="true">Today</button><button role="tab" id="tM" aria-selected="false">Month</button><button role="tab" id="tS" aria-selected="false">Salah ☾</button><button role="tab" id="tP" aria-selected="false">Practice Qs</button></div>
+
+<section id="vT">
+  <div class="dn"><button class="nb" id="dp" aria-label="Previous day">‹</button><span id="dl"></span><button class="nb" id="dx" aria-label="Next day">›</button></div>
+  <div class="hero">
+    <div class="rw" id="rw"><svg width="98" height="98" viewBox="0 0 98 98" aria-hidden="true"><circle cx="49" cy="49" r="44" stroke="rgba(255,255,255,.2)"/><circle id="ring" cx="49" cy="49" r="44"/></svg><div class="rc" id="rc">0/0</div></div>
+    <div><div class="msg" id="msg"></div><div class="hsub" id="sub"></div></div>
+  </div>
+  <div id="list"></div>
+</section>
+
+<section id="vM" hidden>
+  <div class="dn"><button class="nb" id="mp" aria-label="Previous month">‹</button><span id="ml"></span><button class="nb" id="mn" aria-label="Next month">›</button></div>
+  <div class="wrap" id="wrap"><table id="grid"></table></div>
+  <div class="legend"><span>Tap box: ✓ done, ✗ missed, phir clear</span><span>★ gold din = perfect day</span></div>
+  <div class="subj" id="subj"></div>
+  <div class="tools"><button id="editBtn">Edit habits</button></div>
+  <div class="edit" id="edit" hidden></div>
+</section>
+
+<section id="vS" hidden>
+  <div class="salah-hero">
+    <div class="salah-kicker">Daily worship tracker</div>
+    <div class="salah-big" id="salahHeroCount">0 / 6 completed</div>
+    <div class="salah-sub" id="salahHeroSub">A fresh day, one prayer at a time.</div>
+    <div class="salah-progress"><b id="salahProgressBar" style="width:0%"></b></div>
+  </div>
+  <div class="salah-date"><button class="nb" id="salahPrev" aria-label="Previous day">‹</button><strong id="salahDateLabel">Today</strong><button class="nb" id="salahNext" aria-label="Next day">›</button></div>
+  <div class="salah-list" id="salahPrayerList"></div>
+  <p class="salah-note">Tap a prayer to mark it complete. Tap again to undo. Tahajjud is tracked separately as Yes / No.</p>
+  <div class="salah-section">
+    <div class="salah-section-head"><b id="salahMonthLabel">Monthly overview</b><div><button class="nb" id="salahMonthPrev" aria-label="Previous month">‹</button> <button class="nb" id="salahMonthNext" aria-label="Next month">›</button></div></div>
+    <div class="salah-month-grid" id="salahCalendar"></div>
+    <div class="salah-legend"><span>All 5 prayers done</span><span>Some prayers done</span></div>
+    <div class="salah-stats" id="salahStats"></div>
+  </div>
+</section>
+
+<section id="vP" hidden>
+  <div class="practice-head">
+    <div class="practice-kicker">Allen-style chapter practice log</div>
+    <div class="practice-title">Chapter-wise Q Tracker</div>
+    <div class="practice-sub">Har practice session ke questions yahan add karo. Count automatically save hota rahega.</div>
+  </div>
+  <div class="practice-totals">
+    <div class="practice-total phy"><span>PHYSICS</span><b id="pPhyTotal">0</b></div>
+    <div class="practice-total chem"><span>CHEMISTRY</span><b id="pChemTotal">0</b></div>
+    <div class="practice-total bio"><span>BIOLOGY</span><b id="pBioTotal">0</b></div>
+  </div>
+  <div class="practice-grand"><span>Total questions practised</span><b id="pGrandTotal">0 Q</b></div>
+  <div class="practice-axis" id="practiceAxis" aria-label="Choose subject">
+    <button type="button" data-subject="phy" aria-pressed="true" style="--axis:var(--phy);--axisbg:color-mix(in srgb,var(--phy) 10%,var(--card))"><b>01 · Physics</b><small id="pPhyMeta">0 chapters · 0 Q</small></button>
+    <button type="button" data-subject="chem" aria-pressed="false" style="--axis:var(--chem);--axisbg:color-mix(in srgb,var(--chem) 10%,var(--card))"><b>02 · Chemistry</b><small id="pChemMeta">0 chapters · 0 Q</small></button>
+    <button type="button" data-subject="bio" aria-pressed="false" style="--axis:var(--bio);--axisbg:color-mix(in srgb,var(--bio) 10%,var(--card))"><b>03 · Biology</b><small id="pBioMeta">0 chapters · 0 Q</small></button>
+  </div>
+  <div id="practicePanel"></div>
+  <p class="practice-footnote">Quick add: +20 / +30 · Minus: −20 / −30 · Custom number bhi add ya minus kar sakte ho. Count 0 se neeche nahi jayega. ↻ se chapter ka count zero hoga. Chapter list latest official NEET-UG 2026 syllabus ke units ko chapter-wise arrange karke banayi gayi hai.</p>
+</section>
+</main>
+
+<div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="asT"><div class="sh"><span id="asT"></span><button id="asX" aria-label="Close">✕</button></div><div id="asBody"></div></div></div>
+
+<script>
+(function(){
+var KEY="neet-30day-v2",TH=0.75,C=276.5;
+var DEF=["Physics – 40Q","Physics – Notes revision","Physics – Back 50Q","Chemistry – 40Q","Chemistry – Notes revision","Chemistry – Back 50Q","Biology – 40Q","Biology – Notes revision","Biology – NCERT","Biology – Back 50Q","Self study (7–8 hr)","Sleep till 10:15","Wake up (4 AM)","Digital detox (<1h)"];
+var st={habits:DEF.map(function(n,i){return{id:"h"+i,n:n}}),marks:{},next:100,v:2};
+var GL={phy:"Physics",chem:"Chemistry",bio:"Biology",rev:"Revision",rou:"Daily routine"};
+var now=new Date();now.setHours(12,0,0,0);
+var sel=new Date(now),vy=now.getFullYear(),vm=now.getMonth();
+var SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+var SALAH_KEY="neet-salah-monthly-v1",PRAYERS=[{id:"fajr",name:"Fajr",time:"Dawn",icon:"🌅"},{id:"dhuhr",name:"Dhuhr",time:"Midday",icon:"☀️"},{id:"asr",name:"Asr",time:"Afternoon",icon:"🌤️"},{id:"maghrib",name:"Maghrib",time:"Sunset",icon:"🌇"},{id:"isha",name:"Isha",time:"Night",icon:"🌙"},{id:"tahajjud",name:"Tahajjud",time:"Optional night prayer",icon:"✨"}];
+var salahData={},salahSel=new Date(now),salahY=now.getFullYear(),salahM=now.getMonth();
+function salahKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function salahLoad(){try{salahData=JSON.parse(localStorage.getItem(SALAH_KEY)||"{}")||{}}catch(e){salahData={}}}
+function salahSave(){try{localStorage.setItem(SALAH_KEY,JSON.stringify(salahData))}catch(e){}}
+function salahDay(d){var k=salahKey(d);if(!salahData[k])salahData[k]={};return salahData[k]}
+function salahDoneCount(d){var a=salahDay(d),n=0;PRAYERS.forEach(function(p){if(a[p.id])n++});return n}
+function renderSalahDay(){
+ var d=salahSel,a=salahDay(d),n=salahDoneCount(d),today=same(d,now);
+ $("salahDateLabel").textContent=(today?"Today · ":"")+d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"short",year:"numeric"});
+ $("salahNext").disabled=today;$("salahNext").style.opacity=today?.3:1;
+ $("salahHeroCount").textContent=n+" / 6 completed";
+ $("salahHeroSub").textContent=n===6?"Alhamdulillah · all tracked prayers complete":n===0?"A fresh day, one prayer at a time.":(n+" completed · "+(6-n)+" remaining");
+ $("salahProgressBar").style.width=(n/6*100)+"%";
+ $("salahPrayerList").innerHTML=PRAYERS.map(function(p){var yes=!!a[p.id];return '<div class="prayer-card"><div class="prayer-symbol">'+p.icon+'</div><div class="prayer-info"><b>'+p.name+'</b><small>'+p.time+'</small></div><button class="prayer-toggle '+(yes?'done':'')+'" data-prayer="'+p.id+'" aria-pressed="'+yes+'">'+(yes?'✓ Done':'Not yet')+'</button></div>'}).join("");
+}
+function renderSalahMonth(){
+ var first=new Date(salahY,salahM,1),N=new Date(salahY,salahM+1,0).getDate(),offset=first.getDay(),cur=salahY===now.getFullYear()&&salahM===now.getMonth(),html="";
+ $("salahMonthLabel").textContent=first.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+ ["S","M","T","W","T","F","S"].forEach(function(x){html+='<div class="salah-week">'+x+'</div>'});
+ for(var z=0;z<offset;z++)html+='<div></div>';
+ for(var day=1;day<=N;day++){
+  var dt=new Date(salahY,salahM,day),count=salahDoneCount(dt),full=PRAYERS.slice(0,5).every(function(p){return !!salahDay(dt)[p.id]}),selected=salahKey(dt)===salahKey(salahSel),isToday=same(dt,now),cls=full?'full':(count?'partial':'');
+  html+='<button class="salah-day '+cls+(selected?' selected':'')+(isToday?' today':'')+'" data-salah-day="'+day+'"><b>'+day+'</b><small>'+count+'/6</small></button>';
+ }
+ $("salahCalendar").innerHTML=html;
+ var until=cur?now.getDate():N,tot=0,all5=0,tah=0;
+ for(var i=1;i<=until;i++){var x=salahDay(new Date(salahY,salahM,i));PRAYERS.forEach(function(p){if(x[p.id])tot++});if(PRAYERS.slice(0,5).every(function(p){return !!x[p.id]}))all5++;if(x.tahajjud)tah++}
+ var possible=until*6;
+ $("salahStats").innerHTML='<div class="salah-stat"><b>'+all5+'</b><small>5-prayer days</small></div><div class="salah-stat"><b>'+(possible?Math.round(tot/possible*100):0)+'%</b><small>Tracked completion</small></div><div class="salah-stat"><b>'+tah+'</b><small>Tahajjud days</small></div>';
+}
+function salahRender(){renderSalahDay();renderSalahMonth()}
+function salahToggle(id){var a=salahDay(salahSel);a[id]=!a[id];if(!a[id])delete a[id];salahSave();salahRender();buzz()}
+function salahTab(){salahSel=new Date(now);salahSel.setHours(12,0,0,0);salahY=now.getFullYear();salahM=now.getMonth();salahRender()}
+
+function $(i){return document.getElementById(i)}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var d=JSON.parse(r);if(d&&d.habits&&d.marks)st=d}}catch(e){}
+  if(!st.v){st.next=st.next||100;st.habits=st.habits.filter(function(h){if(h.n.toLowerCase().indexOf("test revision")>-1){Object.keys(st.marks).forEach(function(k){if(st.marks[k])delete st.marks[k][h.id]});return false}return true});
+    if(!st.habits.some(function(h){return h.n.toLowerCase().indexOf("sleep")>-1}))st.habits.push({id:"h"+(st.next++),n:"Sleep till 10:15"});st.v=2;save()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function buzz(){try{if(navigator.vibrate)navigator.vibrate(12)}catch(e){}}
+function backupNow(){
+  try{
+    var all={};
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i),raw=localStorage.getItem(k);
+      try{all[k]=JSON.parse(raw)}catch(e){all[k]=raw}
+    }
+    var payload={app:"NEET Daily Tracker",backupVersion:1,createdAt:new Date().toISOString(),storageType:"browser-localStorage",data:all};
+    var blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+    var url=URL.createObjectURL(blob),a=document.createElement("a");
+    var stamp=new Date().toISOString().slice(0,10);
+    a.href=url;a.download="NEET_Daily_Tracker_Backup_"+stamp+".json";
+    document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000);
+    var btn=$("backupBtn"),old=btn.textContent;btn.textContent="✓ Backup Downloaded";setTimeout(function(){btn.textContent=old},2200);
+  }catch(err){alert("Backup create nahi ho paya. Browser storage permission check karein.");}
+}
+function mk(y,m){return y+"-"+(m<9?"0":"")+(m+1)}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;")}
+var ORD=["phy","chem","bio","rev","rou"];
+function grp(n){var s=n.toLowerCase();return s.indexOf("back")>-1?"rev":s.indexOf("physics")===0?"phy":s.indexOf("chem")===0?"chem":s.indexOf("bio")===0?"bio":"rou"}
+function ordered(){var o=[];ORD.forEach(function(g){st.habits.forEach(function(h){if(grp(h.n)===g)o.push(h)})});return o}
+function get(y,m,h,d){var a=st.marks[mk(y,m)];return a&&a[h]&&a[h][d]||0}
+function setv(y,m,h,d,v){var k=mk(y,m),a=st.marks[k]=st.marks[k]||{};a[h]=a[h]||{};if(v)a[h][d]=v;else delete a[h][d];save()}
+function need(){return Math.ceil(TH*st.habits.length-1e-9)}
+function doneOn(y,m,d){var c=0;st.habits.forEach(function(h){if(get(y,m,h.id,d)===1)c++});return c}
+function perfOn(y,m,d){return st.habits.length>0&&doneOn(y,m,d)>=need()}
+function dim(y,m){return new Date(y,m+1,0).getDate()}
+function same(a,b){return a.toDateString()===b.toDateString()}
+function pop(el){el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}
+
+function summary(){
+  var H=st.habits.length,y=now.getFullYear(),m=now.getMonth(),t=now.getDate(),s=0,dt=new Date(now);
+  if(!perfOn(y,m,t))dt.setDate(dt.getDate()-1);
+  for(var i=0;i<400&&perfOn(dt.getFullYear(),dt.getMonth(),dt.getDate());i++){s++;dt.setDate(dt.getDate()-1)}
+  var p=0,tot=0;
+  for(var d=1;d<=t;d++){if(perfOn(y,m,d))p++;tot+=doneOn(y,m,d)}
+  $("sStreak").textContent=s;$("sPerf").textContent=p;$("sPct").textContent=(H?Math.round(tot/(H*t)*100):0)+"%";
+}
+
+/* ---------- TODAY ---------- */
+function updHero(){
+  var y=sel.getFullYear(),m=sel.getMonth(),d=sel.getDate(),H=st.habits.length,dn=doneOn(y,m,d),nd=need(),pf=H>0&&dn>=nd;
+  $("rc").textContent=dn+"/"+H;
+  $("ring").style.strokeDashoffset=C*(1-(H?Math.min(1,dn/H):0));
+  $("rw").className="rw"+(pf?" pf":"");
+  $("msg").className="msg"+(pf?" pf":"");
+  $("msg").textContent=pf?"Perfect day ★ Shabash!":(nd-dn)+" aur ✓ se perfect day";
+  $("sub").textContent="Perfect day = "+nd+" ya zyada ✓ ("+Math.round(TH*100)+"%)";
+}
+function updGroups(){
+  var y=sel.getFullYear(),m=sel.getMonth(),d=sel.getDate();
+  [].forEach.call(document.querySelectorAll("#list .grp"),function(g){
+    var ids=g.dataset.ids.split(","),c=0;
+    ids.forEach(function(id){if(get(y,m,id,d)===1)c++});
+    g.querySelector(".gc").textContent=c+"/"+ids.length;
+    g.querySelector(".gbar b").style.width=(c/ids.length*100)+"%";
+  });
+}
+function buildToday(){
+  var y=sel.getFullYear(),m=sel.getMonth(),d=sel.getDate();
+  var td=same(sel,now);
+  $("dl").textContent=td?"Today, "+sel.toLocaleDateString(undefined,{day:"numeric",month:"short"}):sel.toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"});
+  $("dx").disabled=td;$("dx").style.opacity=td?.3:1;
+  var order=[],by={};
+  ordered().forEach(function(h){var g=grp(h.n);if(!by[g]){by[g]=[];order.push(g)}by[g].push(h)});
+  var out="";
+  order.forEach(function(g){
+    out+='<div class="grp" data-ids="'+by[g].map(function(h){return h.id}).join(",")+'" style="--c:var(--'+g+')"><div class="gt">'+GL[g]+'<span class="gc"></span><span class="gbar"><b></b></span></div>';
+    by[g].forEach(function(h){
+      out+='<div class="row v'+get(y,m,h.id,d)+'" data-h="'+h.id+'"><button class="main" data-h="'+h.id+'"><span class="ck">'+SVG+'<em>✗</em></span><span class="nm">'+esc(h.n)+'</span></button><button class="x" data-x="'+h.id+'" aria-label="Mark missed">✗</button></div>';
+    });
+    out+='</div>';
+  });
+  $("list").innerHTML=out||'<p>Koi habit nahi hai. Month tab mein Edit habits se add karo.</p>';
+  updGroups();updHero();summary();
+}
+
+/* ---------- MONTH ---------- */
+function updDay(d){
+  var H=st.habits.length,k=doneOn(vy,vm,d),pf=perfOn(vy,vm,d),th=$("mh"+d),sc=$("ms"+d);
+  if(th)th.classList.toggle("pf",pf);
+  if(sc){sc.className=pf?"pf":"";sc.textContent=pf?"★":(k?Math.round(k/H*100):"")}
+}
+function updSubj(){
+  var N=dim(vy,vm),cur=vy===now.getFullYear()&&vm===now.getMonth(),days=cur?now.getDate():N,by={},o=[];
+  ordered().forEach(function(h){var g=grp(h.n);if(!by[g]){by[g]=[];o.push(g)}by[g].push(h)});
+  $("subj").innerHTML=o.map(function(g){
+    var c=0;by[g].forEach(function(h){for(var d=1;d<=days;d++)if(get(vy,vm,h.id,d)===1)c++});
+    var p=Math.round(c/(by[g].length*days)*100);
+    return '<div class="sb" style="--c:var(--'+g+')"><span>'+GL[g]+'</span><i><b style="width:'+p+'%"></b></i><u>'+p+'%</u></div>';
+  }).join("");
+}
+function updRow(hid){
+  var N=dim(vy,vm),c=0;for(var d=1;d<=N;d++)if(get(vy,vm,hid,d)===1)c++;
+  var e=$("mc"+hid);if(e)e.textContent=c+"/"+N+" days";
+}
+function buildMonth(){
+  var N=dim(vy,vm),H=st.habits.length,cur=vy===now.getFullYear()&&vm===now.getMonth(),td=now.getDate(),d;
+  $("ml").textContent=new Date(vy,vm,1).toLocaleDateString(undefined,{month:"long",year:"numeric"});
+  var h='<thead><tr><th class="name">Habit</th>';
+  for(d=1;d<=N;d++){var wd=new Date(vy,vm,d).getDay();h+='<th id="mh'+d+'" class="'+(wd===0?"sun ":"")+(cur&&d===td?"today ":"")+(perfOn(vy,vm,d)?"pf":"")+'"><b>'+d+'</b><span>'+"SMTWTFS".charAt(wd)+'</span></th>'}
+  h+='</tr></thead><tbody>';
+  var prev="";
+  ordered().forEach(function(x){
+    var g=grp(x.n),c=0;
+    if(g!==prev){h+='<tr class="sep" style="--c:var(--'+g+')"><td class="name">'+GL[g]+'</td><td colspan="'+N+'"></td></tr>';prev=g}
+    for(d=1;d<=N;d++)if(get(vy,vm,x.id,d)===1)c++;
+    h+='<tr style="--c:var(--'+g+')"><td class="name">'+esc(x.n)+'<small id="mc'+x.id+'">'+c+'/'+N+' days</small></td>';
+    for(d=1;d<=N;d++){var v=get(vy,vm,x.id,d);h+='<td class="'+(cur&&d===td?"tc":"")+'"><button class="c v'+v+'" data-h="'+x.id+'" data-d="'+d+'" aria-label="'+esc(x.n)+', day '+d+'"></button></td>'}
+    h+='</tr>';
+  });
+  h+='</tbody><tfoot><tr><td class="name">Day score %</td>';
+  for(d=1;d<=N;d++){var k=doneOn(vy,vm,d),p=perfOn(vy,vm,d);h+='<td id="ms'+d+'" class="'+(p?"pf":"")+'">'+(p?"★":(k?Math.round(k/H*100):""))+'</td>'}
+  $("grid").innerHTML=h+'</tr></tfoot>';
+  updSubj();
+}
+function closeA(){$('ov').hidden=true;document.body.style.overflow=''}
+function analysis(y,m){
+  var N=dim(y,m),H=st.habits.length,cur=y===now.getFullYear()&&m===now.getMonth(),past=y<now.getFullYear()||(y===now.getFullYear()&&m<now.getMonth()),days=cur?now.getDate():(past?N:0),rows='',tot=0,perf=0,best=-1,bd=0,d,k,p,pf;
+  for(d=1;d<=days;d++){k=doneOn(y,m,d);p=H?Math.round(k/H*100):0;pf=perfOn(y,m,d);tot+=k;if(pf)perf++;if(k>best){best=k;bd=d}
+    rows='<div class="ar'+(pf?' pf':'')+'"><span class="ad">'+new Date(y,m,d).toLocaleDateString(undefined,{weekday:'short',day:'numeric'})+'</span><i><b style="width:'+p+'%"></b></i><span class="av">'+k+'/'+H+' · '+p+'%'+(pf?' ★':'')+'</span></div>'+rows}
+  var hb='';
+  ordered().forEach(function(h){var c=0;for(var i=1;i<=days;i++)if(get(y,m,h.id,i)===1)c++;var q=days?Math.round(c/days*100):0;hb+='<div class="ar hb" style="--c:var(--'+grp(h.n)+')"><span class="ad">'+esc(h.n)+'</span><i><b style="width:'+q+'%"></b></i><span class="av">'+c+'/'+days+' · '+q+'%</span></div>'});
+  $('asT').textContent='Monthly analysis · '+new Date(y,m,1).toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  $('asBody').innerHTML=days?('<div class="tiles"><div><b>'+(H?Math.round(tot/(H*days)*100):0)+'%</b><small>month score</small></div><div><b>'+perf+'/'+days+'</b><small>perfect days ★</small></div><div><b>'+(best>0?new Date(y,m,bd).toLocaleDateString(undefined,{day:'numeric',month:'short'})+' · '+Math.round(best/H*100)+'%':'–')+'</b><small>best day</small></div><div><b>'+(tot/days).toFixed(1)+'</b><small>average ✓ per day</small></div></div><div class="ah">Din-ba-din (naya upar)</div>'+rows+'<div class="ah">Habit-wise</div>'+hb):'<p>Is mahine ka abhi koi data nahi.</p>';
+  $('ov').hidden=false;document.body.style.overflow='hidden';
+}
+function renderEdit(){
+  var h='';
+  st.habits.forEach(function(x){h+='<div class="r"><input data-n="'+x.id+'" value="'+esc(x.n)+'" aria-label="Habit name"><button data-del="'+x.id+'">Delete</button></div>'});
+  h+='<div class="r"><input id="newH" placeholder="Nayi habit (Physics / Chemistry / Biology se shuru karo)"><button id="addH">Add</button></div>';
+  $("edit").innerHTML=h;
+}
+
+/* ---------- PRACTICE QUESTION COUNTER ---------- */
+var PRACTICE_KEY="neet-chapter-practice-v1";
+var PRACTICE_SUBJECTS={
+ phy:{name:"Physics",color:"phy",chapters:[
+  "Physics and Measurement","Vectors","Motion in a Straight Line","Motion in a Plane","Laws of Motion","Work, Energy and Power","System of Particles and Rotational Motion","Gravitation","Mechanical Properties of Solids","Mechanical Properties of Fluids","Thermal Properties of Matter","Thermodynamics","Kinetic Theory","Oscillations","Waves","Electric Charges and Fields","Electrostatic Potential and Capacitance","Current Electricity","Moving Charges and Magnetism","Magnetism and Matter","Electromagnetic Induction","Alternating Current","Electromagnetic Waves","Ray Optics and Optical Instruments","Wave Optics","Dual Nature of Radiation and Matter","Atoms","Nuclei","Semiconductor Electronics","Experimental Skills"
+ ]},
+ chem:{name:"Chemistry",color:"chem",chapters:[
+  "Some Basic Concepts of Chemistry","Atomic Structure","Chemical Bonding and Molecular Structure","Chemical Thermodynamics","Solutions","Equilibrium","Redox Reactions","Electrochemistry","Chemical Kinetics","Classification of Elements and Periodicity in Properties","p-Block Elements","d- and f-Block Elements","Coordination Compounds","Purification and Characterisation of Organic Compounds","Some Basic Principles of Organic Chemistry (GOC)","Hydrocarbons","Organic Compounds Containing Halogens","Alcohols, Phenols and Ethers","Aldehydes, Ketones and Carboxylic Acids","Organic Compounds Containing Nitrogen (Amines)","Biomolecules","Principles Related to Practical Chemistry"
+ ]},
+ bio:{name:"Biology",color:"bio",chapters:[
+  "The Living World","Biological Classification","Plant Kingdom","Animal Kingdom","Morphology of Flowering Plants","Anatomy of Flowering Plants","Structural Organisation in Animals","Cell: The Unit of Life","Biomolecules","Cell Cycle and Cell Division","Photosynthesis in Higher Plants","Respiration in Plants","Plant Growth and Development","Breathing and Exchange of Gases","Body Fluids and Circulation","Excretory Products and Their Elimination","Locomotion and Movement","Neural Control and Coordination","Chemical Coordination and Integration","Sexual Reproduction in Flowering Plants","Human Reproduction","Reproductive Health","Principles of Inheritance and Variation","Molecular Basis of Inheritance","Evolution","Human Health and Disease","Microbes in Human Welfare","Biotechnology: Principles and Processes","Biotechnology and its Applications","Organisms and Populations","Ecosystem","Biodiversity and Conservation"
+ ]}
+};
+var practiceData={},practiceSubject="phy";
+function practiceLoad(){try{var raw=localStorage.getItem(PRACTICE_KEY);if(raw){var x=JSON.parse(raw);if(x&&typeof x==="object")practiceData=x}}catch(e){practiceData={}}}
+function practiceSave(){try{localStorage.setItem(PRACTICE_KEY,JSON.stringify(practiceData))}catch(e){}}
+function practiceId(sub,index){return sub+"_"+index}
+function practiceGet(sub,index){var n=Number(practiceData[practiceId(sub,index)]||0);return isFinite(n)&&n>0?Math.floor(n):0}
+function practiceChange(sub,index,delta){
+ var id=practiceId(sub,index),next=Math.max(0,practiceGet(sub,index)+delta);
+ practiceData[id]=next;practiceSave();practiceUpdateRow(sub,index);practiceUpdateTotals();
+}
+function practiceTotal(sub){var a=PRACTICE_SUBJECTS[sub].chapters,total=0;for(var i=0;i<a.length;i++)total+=practiceGet(sub,i);return total}
+function practiceUpdateRow(sub,index){
+ var value=practiceGet(sub,index),row=$("practice-row-"+sub+"-"+index);if(!row)return;
+ var count=row.querySelector('.practice-count');if(count)count.textContent=value.toLocaleString("en-IN")+" Q";
+ [].forEach.call(row.querySelectorAll('[data-practice-delta]'),function(b){var d=Number(b.dataset.practiceDelta);b.disabled=d<0&&value<Math.abs(d)});
+ var input=$("practiceCustom-"+sub+"-"+index);if(input)input.value="";
+}
+function practiceUpdateTotals(){
+ var keys=["phy","chem","bio"],grand=0;
+ keys.forEach(function(k){var total=practiceTotal(k),count=0;PRACTICE_SUBJECTS[k].chapters.forEach(function(_,i){if(practiceGet(k,i)>0)count++});grand+=total;
+  var cap=k==="phy"?"Phy":k==="chem"?"Chem":"Bio";
+  $("p"+cap+"Total").textContent=total.toLocaleString("en-IN");
+  $("p"+cap+"Meta").textContent=count+" / "+PRACTICE_SUBJECTS[k].chapters.length+" chapters · "+total.toLocaleString("en-IN")+" Q";
+  var meta=$("practice-meta-"+k);if(meta)meta.textContent=count+" chapters practiced · "+total.toLocaleString("en-IN")+" Q";
+ });
+ $("pGrandTotal").textContent=grand.toLocaleString("en-IN")+" Q";
+}
+function practiceRender(){
+ var keys=["phy","chem","bio"],html="";
+ keys.forEach(function(k){
+  var subject=PRACTICE_SUBJECTS[k];
+  html+='<section class="practice-panel" id="practice-'+k+'" style="--axis:var(--'+subject.color+')"><div class="practice-panel-top"><div><b>'+subject.name+' · All Chapters</b><small id="practice-meta-'+k+'"></small></div><span>'+String(subject.chapters.length).padStart(2,"0")+' CHAPTERS</span></div><div class="practice-list">';
+  subject.chapters.forEach(function(name,i){
+   var value=practiceGet(k,i);
+   html+='<article class="practice-row" id="practice-row-'+k+'-'+i+'"><div class="practice-row-top"><span class="practice-index">'+String(i+1).padStart(2,"0")+'</span><span class="practice-chapter">'+esc(name)+'</span><b class="practice-count">'+value.toLocaleString("en-IN")+' Q</b></div><div class="practice-actions"><button type="button" class="plus" data-practice-delta="20" data-subject="'+k+'" data-index="'+i+'">+20</button><button type="button" class="plus" data-practice-delta="30" data-subject="'+k+'" data-index="'+i+'">+30</button><button type="button" class="minus" data-practice-delta="-20" data-subject="'+k+'" data-index="'+i+'" '+(value<20?'disabled':'')+'>−20</button><button type="button" class="minus" data-practice-delta="-30" data-subject="'+k+'" data-index="'+i+'" '+(value<30?'disabled':'')+'>−30</button><button type="button" class="zero" data-practice-zero="1" data-subject="'+k+'" data-index="'+i+'" aria-label="Reset '+esc(name)+' to zero">↻ Reset</button></div><div class="practice-custom"><input type="number" min="1" max="100000" step="1" inputmode="numeric" placeholder="Custom Q" id="practiceCustom-'+k+'-'+i+'" aria-label="Custom question count for '+esc(name)+'"><button type="button" data-practice-custom="add" data-subject="'+k+'" data-index="'+i+'">+ Add</button><button type="button" data-practice-custom="minus" data-subject="'+k+'" data-index="'+i+'">− Minus</button></div></article>';
+  });
+  html+='</div></section>';
+ });
+ $("practicePanel").innerHTML=html;practiceUpdateTotals();
+}
+function practiceInit(){
+ practiceLoad();
+ $("practiceAxis").onclick=function(e){var b=e.target.closest("button[data-subject]");if(!b)return;practiceSubject=b.dataset.subject;[].forEach.call(document.querySelectorAll("#practiceAxis button"),function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});var target=$("practice-"+practiceSubject);if(target)target.scrollIntoView({behavior:"smooth",block:"start"});};
+ $("practicePanel").onclick=function(e){var b=e.target.closest("button");if(!b)return;var i=Number(b.dataset.index),sub=b.dataset.subject;if(!isFinite(i)||i<0||!PRACTICE_SUBJECTS[sub])return;
+  if(b.dataset.practiceDelta){practiceChange(sub,i,Number(b.dataset.practiceDelta));buzz();return}
+  if(b.dataset.practiceZero){practiceData[practiceId(sub,i)]=0;practiceSave();practiceUpdateRow(sub,i);practiceUpdateTotals();buzz();return}
+  if(b.dataset.practiceCustom){var input=$("practiceCustom-"+sub+"-"+i),amount=Math.floor(Number(input.value));if(!isFinite(amount)||amount<1||amount>100000){input.focus();return}practiceChange(sub,i,b.dataset.practiceCustom==="add"?amount:-amount);buzz();}
+ };
+ practiceRender();
+}
+
+function tab(t){
+  $("vT").hidden=t!=="T";$("vM").hidden=t!=="M";$("vS").hidden=t!=="S";$("vP").hidden=t!=="P";
+  $("tT").setAttribute("aria-selected",t==="T");$("tM").setAttribute("aria-selected",t==="M");$("tS").setAttribute("aria-selected",t==="S");$("tP").setAttribute("aria-selected",t==="P");
+  if(t==="M"){buildMonth();$("wrap").scrollLeft=(vy===now.getFullYear()&&vm===now.getMonth())?Math.max(0,(now.getDate()-4)*36):0}
+  else if(t==="S")salahRender();else if(t==="P"){}else buildToday();
+}
+function shiftDay(n){sel.setDate(sel.getDate()+n);buildToday()}
+function shiftMon(n){vm+=n;if(vm<0){vm=11;vy--}if(vm>11){vm=0;vy++}buildMonth();$("wrap").scrollLeft=0}
+
+function init(){
+  load();buildToday();practiceInit();
+  $("backupBtn").onclick=backupNow;
+  $("tT").onclick=function(){tab("T")};$("tM").onclick=function(){tab("M")};$("tS").onclick=function(){tab("S")};$("tP").onclick=function(){tab("P")};
+  salahLoad();
+  $("salahPrev").onclick=function(){salahSel.setDate(salahSel.getDate()-1);renderSalahDay();renderSalahMonth()};
+  $("salahNext").onclick=function(){if(!same(salahSel,now)){salahSel.setDate(salahSel.getDate()+1);renderSalahDay();renderSalahMonth()}};
+  $("salahPrayerList").onclick=function(e){var b=e.target.closest("button[data-prayer]");if(b)salahToggle(b.dataset.prayer)};
+  $("salahCalendar").onclick=function(e){var b=e.target.closest("button[data-salah-day]");if(!b)return;salahSel=new Date(salahY,salahM,+b.dataset.salahDay);renderSalahDay();renderSalahMonth()};
+  $("salahMonthPrev").onclick=function(){salahM--;if(salahM<0){salahM=11;salahY--}renderSalahMonth()};
+  $("salahMonthNext").onclick=function(){var next=new Date(salahY,salahM+1,1),limit=new Date(now.getFullYear(),now.getMonth(),1);if(next<=limit){salahY=next.getFullYear();salahM=next.getMonth();renderSalahMonth()}};
+  $("dp").onclick=function(){shiftDay(-1)};$("dx").onclick=function(){if(!same(sel,now))shiftDay(1)};
+  $("mp").onclick=function(){shiftMon(-1)};$("mn").onclick=function(){shiftMon(1)};
+  $("sPctB").onclick=function(){if($("vM").hidden)analysis(now.getFullYear(),now.getMonth());else analysis(vy,vm)};
+  $("asX").onclick=closeA;$("ov").onclick=function(e){if(e.target===this)closeA()};
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeA()});
+  $("list").onclick=function(e){
+    var b=e.target.closest("button");if(!b)return;
+    var y=sel.getFullYear(),m=sel.getMonth(),d=sel.getDate(),id=b.dataset.h||b.dataset.x,v;
+    if(!id)return;
+    var cur=get(y,m,id,d);
+    v=b.dataset.h?(cur===1?0:1):(cur===2?0:2);
+    setv(y,m,id,d,v);
+    var row=b.closest(".row");row.className="row v"+v;
+    if(v)pop(row.querySelector(".ck"));
+    buzz();updGroups();updHero();summary();
+  };
+  $("grid").onclick=function(e){
+    var b=e.target.closest("button.c");if(!b)return;
+    var d=+b.dataset.d,h=b.dataset.h,v=(get(vy,vm,h,d)+1)%3;
+    setv(vy,vm,h,d,v);b.className="c v"+v;buzz();
+    updDay(d);updRow(h);updSubj();summary();
+  };
+  $("editBtn").onclick=function(){var e=$("edit");e.hidden=!e.hidden;this.textContent=e.hidden?"Edit habits":"Done editing";if(!e.hidden)renderEdit()};
+  $("edit").onchange=function(e){
+    var id=e.target.dataset.n;if(!id||!e.target.value.trim())return;
+    st.habits.forEach(function(x){if(x.id===id)x.n=e.target.value.trim()});save();buildMonth();
+  };
+  $("edit").onclick=function(e){
+    var b=e.target.closest("button");if(!b)return;
+    if(b.id==="addH"){var v=$("newH").value.trim();if(!v)return;st.habits.push({id:"h"+(st.next++),n:v});save();buildMonth();renderEdit();return}
+    if(b.dataset.del){
+      if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent="Sure?";return}
+      st.habits=st.habits.filter(function(x){return x.id!==b.dataset.del});save();buildMonth();renderEdit();
+    }
+  };
+}
+init();
+})();
+</script>
+</body>
+</html>
